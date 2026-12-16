@@ -33,20 +33,16 @@ jobs:
         with:
           workspaces: src/native -> target
 
-      # nshw builds the declared NSH source: QuickJS is C, bindgen needs
-      # libclang, and the Linux desktop runtime links GTK 4 and GStreamer.
+      # Headless checks and tests compile the app's Rust crate and NSH's
+      # headless test runner, which need only a C toolchain: QuickJS uses its
+      # bundled bindings, and the desktop hosts and runtimes ship prebuilt.
       - name: Install the NSH build dependencies (Linux)
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang libclang-dev build-essential pkg-config \
-            libgtk-4-dev libwebkitgtk-6.0-dev \
-            libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev
+          sudo apt-get install -y build-essential pkg-config
 
-      - uses: ./.github/actions/nshw
-
-      # Build the declared CLI, host and app once, outside a gate step.
-      - run: nshw toolchain prefetch
+      - uses: ./.github/actions/nsh
 
       - run: bun install --frozen-lockfile
 

@@ -142,6 +142,11 @@ All notable changes to Flow are recorded here. The format follows
 
 ### Changed
 
+- Flow now builds, tests and packages on the official NSH 0.8.1 release
+  instead of a forked revision: `src/nsh.json` requires NSH 0.8.x
+  (`"nsh": ">=0.8.1, <0.9"`), `src/native/Cargo.toml` takes `nsh-core` 0.8.1
+  from crates.io, and the project scripts call the official `nsh` CLI. The
+  headless suite, the real-host tests and the Windows installer pass on it.
 - A multi-card selection keeps each selected card's own ports while they are
   readable on screen instead of hiding them behind the frame's group ports:
   hovering one springs it and pressing it starts that card's connection, while
@@ -322,6 +327,9 @@ All notable changes to Flow are recorded here. The format follows
 
 ### Removed
 
+- Removed the `nshw` toolchain selector, its CI action and the fork-only
+  `toolchain` key in `src/nsh.json`; CI installs the pinned official release
+  with NSH's own installer.
 - Removed the Leafer platform adapter (`src/leafer/`), its tests and the
   `@leafer-ui/*` dependencies; the app no longer mounts an NSH `<Canvas>`.
 
