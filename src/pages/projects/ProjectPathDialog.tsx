@@ -4,7 +4,7 @@
  * the file picker hands back bytes rather than a path, so every path is typed
  * directly. Dismissal never waits for the store.
  */
-import { signal, Text, View, type InputRef } from "nsh";
+import { signal, Text, View } from "nsh";
 import { Button, Input } from "nsh/base";
 import { errorMessage } from "../../flow/projects";
 import { ProjectDialogShell } from "./ProjectDialogShell";
@@ -40,7 +40,6 @@ export function ProjectPathDialog(props: ProjectPathDialogProps) {
   const path = signal("");
   const busy = signal(false);
   const error = signal<string | null>(null);
-  let input: InputRef | null = null;
 
   const submit = async (): Promise<void> => {
     const value = path().trim();
@@ -65,7 +64,6 @@ export function ProjectPathDialog(props: ProjectPathDialogProps) {
       role={props.role}
       error={error()}
       onCancel={() => props.onCancel()}
-      onOpen={() => input?.focus()}
       actions={
         <>
           <Button
@@ -97,9 +95,6 @@ export function ProjectPathDialog(props: ProjectPathDialogProps) {
       <View class="mt-4 gap-2">
         <Text class="text-sm font-medium text-popover-foreground">{props.fieldLabel}</Text>
         <Input
-          ref={(node) => {
-            input = node;
-          }}
           testID={`${props.idPrefix}-path`}
           accessibilityLabel={props.inputLabel}
           value={path()}

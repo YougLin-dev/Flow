@@ -36,12 +36,12 @@ test("the 100k fixture pans, zooms, searches, reveals and fits", async () => {
   await app.waitUntil(() => percentOf(app) > before, { timeout: 30_000 });
 
   await app.keyboard.press("mod+k");
-  await app.waitUntil(() => app.shows("id:search-input"), { timeout: 30_000 });
-  await app.type("id:search-input", "Node 99999");
+  await app.waitUntil(() => app.shows("label:Search cards"), { timeout: 30_000 });
+  await app.type("label:Search cards", "Node 99999");
   await app.waitUntil(() => app.shows("id:search-result-n99999"), { timeout: 60_000 });
   // Enter opens the active result: the host can lose the palette's first
   // synthetic pointer press in a window taller than the display.
-  await app.submit("id:search-input");
+  await app.submit("label:Search cards");
   await app.waitUntil(() => selectedOf(app) === 1, { timeout: 60_000 });
   await app.screenshot(".nsh/bench/flow-100k-reveal.png");
 

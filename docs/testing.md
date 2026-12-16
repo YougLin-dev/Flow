@@ -369,9 +369,13 @@ active-project title state.
 and `App.host.test.tsx` repeats the managed open rename on the real host and
 asserts the title bar's text, so the shell's rename wiring is covered too. The
 host file also proves the bar's controls keep no highlight a press's focus
-gave them and show the keyboard's focus (`focus-visible:`); the press one is
+gave them and show the keyboard's focus (`focus-visible:`), and that the `⋯`
+ends where the system caption buttons begin; the press and caption ones are
 gated to a real host, whose presses take the focus and which draws the
-screenshot that tells it from a headless run.
+screenshot that tells it from a headless run. The same host gate covers the
+project dialog whose `autoFocus` field takes the keyboard as it opens; the
+headless `App.projects.test.tsx` proves that Return on the delete
+confirmation presses Cancel.
 `pages/projects/project-action-run.test.ts` pins the dismissed-dialog rule
 (no write starts, no result applies, a late failure reaches the list).
 `ProjectsPage.test.tsx` mounts the page over a fixed damaged package through a
@@ -490,10 +494,12 @@ probe is the easiest observable: `percentOf(app)` reads `id:zoom-probe`, which
   image-only settings) as well as each control.
 - `components/search/SearchPalette.tsx`: through `App.test.tsx` — opening by shortcut
   and button, typing, choosing a result by click or Enter, Escape and the
-  selection that follows a hit; the host search test presses a filter. Kind
-  filtering itself is asserted through the Rust search tests; the palette's arrow bindings are
-  wired to the visible active row but are not asserted through the native view
-  tree. The real-host 100k smoke exercises the camera reveal and records
+  selection that follows a hit; the host search test presses a filter. The
+  tests find the search field by its label (`label:Search cards`), because
+  NSH's `Command` names no test id for it. Kind
+  filtering itself is asserted through the Rust search tests; the highlighted
+  row and the arrow keys belong to the `Command` and are not asserted through
+  the native view tree. The real-host 100k smoke exercises the camera reveal and records
   trace/fps evidence.
 - `flow/nodes/node-kinds.ts` and `flow/canvas/geometry/connection.ts`: direct unit tests for settings
   parsing/clamping, connection rules, port points, sampled curves and hit

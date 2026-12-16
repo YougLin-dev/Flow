@@ -183,8 +183,13 @@ The canvas stays in TSX and owns only the scene model and its views.
   the camera to that card, reads the viewport and selects it. Terms of three
   or more characters use the FTS index; shorter terms are `LIKE` post-filters
   on a mixed query, and an all-short query falls back to a capped scan of at
-  most eight terms. Its arrow-key bindings live with the mounted palette, so
-  canvas shortcuts return when it closes.
+  most eight terms. The palette is NSH's `Command` with `filterable={false}`:
+  the component owns the search field, the highlighted row and the keys
+  (arrows, Page Up and Down, Return, Escape), which live with the mounted
+  palette, so canvas shortcuts return when it closes. Escape clears the query
+  first and closes the palette on the next press. The palette drops its
+  `Command` ref when it unmounts, because NSH keeps a component's key bindings
+  until that ref is garbage collected.
 - The project layer sits above packages. A managed root
   (`<dataDir>/projects`) holds self-contained `<project_id>/` directories
   (`project.db` plus `assets/`), a rebuildable `catalog.json`, and
@@ -598,12 +603,15 @@ first frame (32 points, close to the system caption's height), so the
 platform applies the app's own bar; the system keeps its window controls.
 Every window renders its own `TitleBar`: Projects and Settings name the app,
 a project window names its project (a live rename updates the native title
-too). The bar draws the pin button and a compact `⋯` menu (Open Projects,
-Settings, Quit) and reports the space the system controls occupy through
-`titleBar()`, so the drag region and buttons never sit under the traffic
-lights or caption buttons. Its pin signal is per window: while it renders —
-the only time the window API answers — it sets that window's `level` to
-`"floating"` or `"normal"`.
+too). The bar is that content inside NSH's `TitleBar` row, which drags the
+window, double-clicks as the system's bar does, is at least as tall as the
+area the platform reports and steps aside for the system controls only where
+it overlaps them (full screen included), so the buttons never sit under the
+traffic lights or caption buttons. The app keeps a height of 32 from the
+first frame, its own 8-point margin where the system has no controls, the pin
+button and a compact `⋯` menu (Open Projects, Settings, Quit). Its pin signal
+is per window: it captures the window while it renders and sets that window's
+`level` to `"floating"` or `"normal"`.
 
 The app-level shortcuts are declared once in the app root with
 `{ scope: "app" }`: `mod+shift+o` opens/focuses Projects and `mod+,` opens

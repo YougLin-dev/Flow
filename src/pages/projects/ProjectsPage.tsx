@@ -424,6 +424,7 @@ export function ProjectsPage(props: ProjectsPageProps) {
                     </MenuItem>
                     <MenuItem
                       class={MENU_ITEM}
+                      destructive
                       onSelect={() => openDialog({ kind: "delete", project: project() })}
                     >
                       <Text class="text-sm text-destructive">Delete…</Text>

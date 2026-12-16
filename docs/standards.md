@@ -390,8 +390,11 @@ MUST be disposed by the page's `cleanup` (through the workspace's `dispose`),
 exactly once, in dependency order. The scene and controller hold no long-lived
 resource. Key bindings MUST be
 owned by the page's scope (declared in `pages/flow/workspace/bindings.ts` and bound by the
-page) or the mounted palette, and every command
-MUST exist once. Async work MUST drop its result after disposal. Tests that
+page) or by the mounted palette's `Command`, and every command
+MUST exist once. A component ref that the app holds MUST be dropped when its
+component unmounts: NSH keeps that component's key bindings in the keymap
+until the ref is garbage collected. Async work MUST drop its result after
+disposal. Tests that
 construct a scene, camera or controller MUST keep them local to the test.
 
 ### 7.4 Geometry and numeric robustness
@@ -669,9 +672,10 @@ be fixed when its file is touched:
 - The workflows still use mutable action tags and pipe NSH installers to a
   shell; the tag/version check is now in `release.yml`. Vendor or checksum the
   installer scripts when CI security is next reviewed.
-- `SearchPalette`'s loading, failure and result-count text is visual only;
-  NSH's desktop hosts expose no live-region API, so a screen reader does not
-  hear search status changes. Revisit when NSH adds one.
+- `SearchPalette`'s failure and result-count text is visual only; NSH's
+  desktop hosts expose no live-region API, so a screen reader does not hear
+  those status changes (the `Command` does mark its list busy while a search
+  is under way). Revisit when NSH adds one.
 - `scripts/package.mjs` builds installers; the release workflow uploads them
   and no CI job installs, hashes or launches them. Packaging changes need a
   manual smoke test on the target OS, and Linux resource placement in
