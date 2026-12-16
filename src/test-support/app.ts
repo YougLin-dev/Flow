@@ -32,8 +32,8 @@ export const selectedOf = (app: App): number => canvasState(app).selected;
 /** Opens the composer of a seed node through search. */
 export const selectSeed = async (app: App, query: string, testId: string): Promise<void> => {
   await app.keyboard.press("mod+k");
-  await app.waitUntil(() => app.shows("id:search-input"));
-  await app.type("id:search-input", query);
+  await app.waitUntil(() => app.shows("label:Search cards"));
+  await app.type("label:Search cards", query);
   await app.waitUntil(() => app.shows(testId));
   await app.press(testId);
 };

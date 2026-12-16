@@ -3,7 +3,7 @@ import { expect, test } from "nsh/test";
 import { wheelNotches, wheelZoomFactor } from "../../../flow/canvas";
 import { type ChromeMenu, pageChromeHandlers } from "./page-chrome";
 
-const MODIFIERS = { control: false, alt: false, shift: false, platform: false };
+const MODIFIERS = { control: false, alt: false, shift: false, platform: false, altGraph: false };
 
 function wheelAt(deltaY: number, deltaMode: "points" | "lines", x: number, y: number): WheelEvent {
   return {

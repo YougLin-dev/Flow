@@ -169,6 +169,24 @@ test("deletes a project after confirmation", async () => {
   await app.waitUntil(() => app.shows("text:No projects yet"));
 });
 
+test("a delete confirmation opens on Cancel, so Return keeps the project", async () => {
+  const root = testRoot("delete-cancel");
+  await resetRoot(root);
+  const app = await openApp(root);
+  await app.waitUntil(() => app.shows("text:No projects yet"));
+  await createFromList(app, "Kept");
+
+  await app.press("label:Actions for Kept");
+  await app.waitUntil(() => app.shows("text:Delete…"));
+  await app.press("text:Delete…");
+  await app.waitUntil(() => app.shows("id:project-delete-dialog"));
+  // The dialog has no field, so NSH gives the keyboard to its first enabled
+  // control, Cancel. Return must dismiss the confirmation, never delete.
+  await app.keyboard.press("return");
+  await app.waitUntil(() => !app.shows("id:project-delete-dialog"));
+  expect(app.shows("text:Kept")).toBe(true);
+});
+
 test("imports an unzipped package folder", async () => {
   const root = testRoot("import");
   await resetRoot(root);

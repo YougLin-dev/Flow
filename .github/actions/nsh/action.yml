@@ -1,0 +1,40 @@
+name: Install NSH
+description: Installs the pinned official NSH release (the `nsh` CLI and the runtimes it packages with).
+
+# NSH_VERSION pins the CLI the gate, tests and installers run. Keep it in sync
+# with src/nsh.json's "nsh" requirement and src/native/Cargo.toml's nsh-core
+# version; every NSH command also checks the CLI against the app's requirement.
+runs:
+  using: composite
+  steps:
+    - name: Set up the Windows build
+      if: runner.os == 'Windows'
+      shell: bash
+      run: echo 'RUST_MIN_STACK=268435456' >> "$GITHUB_ENV"
+
+    - name: Install NSH (macOS and Linux)
+      if: runner.os != 'Windows'
+      shell: bash
+      env:
+        NSH_VERSION: v0.8.1
+      run: |
+        curl -fsSL "https://github.com/longbridge/nsh/releases/download/$NSH_VERSION/install.sh" | sh -s
+        echo "$HOME/.nsh/bin" >> "$GITHUB_PATH"
+
+    - name: Install NSH (Windows)
+      if: runner.os == 'Windows'
+      shell: pwsh
+      run: |
+        $env:NSH_VERSION = 'v0.8.1'
+        irm "https://github.com/longbridge/nsh/releases/download/$env:NSH_VERSION/install.ps1" | iex
+        Add-Content -Path $env:GITHUB_PATH -Value "$env:LOCALAPPDATA\nsh\bin"
+
+    - name: Report the toolchain
+      shell: bash
+      run: |
+        version=$(nsh --version)
+        echo "$version"
+        case "$version" in
+          "nsh 0.8.1 "*) ;;
+          *) echo "expected nsh 0.8.1, got $version" >&2; exit 1 ;;
+        esac

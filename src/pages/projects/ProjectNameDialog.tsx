@@ -5,7 +5,7 @@
  * waits for the store — a write that never settles must not trap the user —
  * so the caller ignores a late result instead.
  */
-import { signal, Text, View, type InputRef } from "nsh";
+import { signal, Text, View } from "nsh";
 import { Button, Input } from "nsh/base";
 import { errorMessage } from "../../flow/projects";
 import { ProjectDialogShell } from "./ProjectDialogShell";
@@ -34,7 +34,6 @@ export function ProjectNameDialog(props: ProjectNameDialogProps) {
   const title = signal(props.initialTitle);
   const busy = signal(false);
   const error = signal<string | null>(null);
-  let input: InputRef | null = null;
 
   const submit = async (): Promise<void> => {
     const name = title().trim();
@@ -58,7 +57,6 @@ export function ProjectNameDialog(props: ProjectNameDialogProps) {
       description={props.description}
       error={error()}
       onCancel={() => props.onCancel()}
-      onOpen={() => input?.focus()}
       actions={
         <>
           <Button
@@ -82,9 +80,6 @@ export function ProjectNameDialog(props: ProjectNameDialogProps) {
       <View class="mt-4 gap-2">
         <Text class="text-sm font-medium text-popover-foreground">Name</Text>
         <Input
-          ref={(node) => {
-            input = node;
-          }}
           testID={`${props.idPrefix}-title`}
           accessibilityLabel="Project name"
           value={title()}

@@ -39,23 +39,17 @@ jobs:
             exit 1
           }
 
-      # nshw builds the declared NSH source: QuickJS is C, and `nshw package`
-      # also builds this OS's release runner, which links GTK 4 and GStreamer
-      # on Linux.
+      # nsh links the app's Rust crate into this OS's runner: on Linux that
+      # builds against GTK 4 and WebKitGTK 6.0 (bundled SQLite compiles C).
       - name: Install the NSH build dependencies (Linux)
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang libclang-dev build-essential pkg-config \
-            libgtk-4-dev libwebkitgtk-6.0-dev \
-            libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev
+          sudo apt-get install -y build-essential pkg-config \
+            libgtk-4-dev libwebkitgtk-6.0-dev
 
-      # The installer embeds the runtime built from the same declared checkout,
-      # not a runtime downloaded from nsh.dev.
-      - uses: ./.github/actions/nshw
-
-      # Build the declared CLI, host and app once, outside the gate step.
-      - run: nshw toolchain prefetch
+      # The installer embeds the runtime from the same pinned NSH release.
+      - uses: ./.github/actions/nsh
 
       - run: bun install --frozen-lockfile
 

@@ -9,15 +9,15 @@ import { closeProjectWindow, projectWindowId, waitForProjectWindow } from "./tes
 /** Opens the composer of a seed node through search. */
 const selectSeed = async (app: App, query: string, testId: string): Promise<void> => {
   await app.keyboard.press("mod+k");
-  await app.waitUntil(() => app.shows("id:search-input"));
-  await app.type("id:search-input", query);
+  await app.waitUntil(() => app.shows("label:Search cards"));
+  await app.type("label:Search cards", query);
   await app.waitUntil(() => app.shows(testId));
   // Enter opens the active result, as the palette's footer says. On the
   // test host the first synthetic pointer press is lost once the window is
   // taller than the display, and the palette's pointer path is covered by
   // "searches cards and reveals the chosen one"; these tests are about the
   // composer.
-  await app.submit("id:search-input");
+  await app.submit("label:Search cards");
 };
 
 /**
@@ -83,6 +83,30 @@ test("renames the open project and updates the title bar", async () => {
   await app.waitUntil(() => !app.shows("id:project-rename-dialog"));
   await app.waitUntil(() => app.shows("text:After rename"));
   expect(app.texts()).not.toContain("Before rename");
+});
+
+test("a project dialog opens with the keyboard in its name field", async () => {
+  const root = `.nsh/projects-host-focus-${Date.now()}`;
+  const app = await open("./App.tsx", {
+    host: { params: { projectsRoot: root, flowZoomProbe: 1 } },
+  });
+  await app.waitUntil(() => app.shows("id:projects-page"));
+  await app.press("id:new-project");
+  await app.waitUntil(() => app.shows("id:project-title"));
+
+  // Only a real desktop host focuses its views; the headless run draws
+  // nothing and rejects its screenshot.
+  const drawsWindow = await app.screenshot().then(
+    () => true,
+    () => false,
+  );
+  if (!drawsWindow) return;
+
+  // The dialog's `autoFocus` field has the keyboard as it opens, so a name
+  // can be typed straight away. NSH leaves a dialog's focus to such a field;
+  // without one it would move the focus to the dialog's first control.
+  await app.keyboard.press("x");
+  await app.waitUntil(() => app.value("id:project-title") === "x");
 });
 
 test("shows the flow canvas", async () => {
@@ -187,8 +211,8 @@ test("searches cards and reveals the chosen one", async () => {
   await panRight(15);
 
   await app.keyboard.press("mod+k");
-  await app.waitUntil(() => app.shows("id:search-input"));
-  await app.type("id:search-input", "Image");
+  await app.waitUntil(() => app.shows("label:Search cards"));
+  await app.type("label:Search cards", "Image");
   await app.waitUntil(() => app.shows("id:search-result-seed-image"));
 
   await app.press("id:search-filter-image");
@@ -196,7 +220,7 @@ test("searches cards and reveals the chosen one", async () => {
 
   await app.press("id:search-result-seed-image");
   await app.waitUntil(() => selectedOf(app) === 1);
-  expect(app.shows("id:search-input")).toBe(false);
+  expect(app.shows("label:Search cards")).toBe(false);
 });
 
 test("shows the desktop title bar instead of the brand card", async () => {
@@ -269,6 +293,29 @@ test("hides the system title bar under the app's own", async () => {
     const state = app.window("document").state();
     return state !== null && state.bounds.size.height - state.contentBounds.size.height < 15;
   });
+});
+
+test("keeps the window menu clear of the system caption buttons", async () => {
+  const app = await openApp({ platform: "windows" });
+  await app.waitUntil(() => percentOf(app) > 0);
+
+  if (!app.shows("id:window-menu")) return;
+  // The headless run draws no window and reports no system controls, so only
+  // the host shows that the bar steps aside for the caption buttons.
+  const drawsWindow = await app.screenshot().then(
+    () => true,
+    () => false,
+  );
+  if (!drawsWindow) return;
+
+  // Windows keeps three caption buttons, 46 points each, over the top right
+  // corner of the app's content. The bar's `⋯` must end where they begin: a
+  // bar laid out before the platform reported them sits underneath, where
+  // the system takes its presses.
+  const bar = app.layout("id:title-bar");
+  const menu = app.layout("id:window-menu");
+  const room = bar === null || menu === null ? 0 : bar.x + bar.width - (menu.x + menu.width);
+  expect(room).toBeGreaterThanOrEqual(46 * 3 - 0.5);
 });
 
 test("opens the window menu from the title bar on this host", async () => {

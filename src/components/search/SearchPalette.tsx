@@ -1,5 +1,5 @@
-import { cleanup, keymap, List, signal, Text, token, View, type InputRef, type ListRef } from "nsh";
-import { Button, Dialog, Input } from "nsh/base";
+import { cleanup, computed, keymap, signal, Text, token, View } from "nsh";
+import { Button, Command, Dialog, type CommandItem, type CommandRef } from "nsh/base";
 import type { SearchHit } from "../../flow/shared";
 import type { SearchFilter } from "./search-filters";
 
@@ -16,20 +16,24 @@ export interface SearchPaletteProps {
   onSelect: (hit: SearchHit) => void;
 }
 
-/** The command palette: type to search the document, pick a card to reveal it. */
+/**
+ * The command palette: type to search the document, pick a card to reveal it.
+ * NSH's `Command` owns the search field, the highlighted row, the keys and the
+ * list of rows; the app answers the query with its own document search.
+ */
 export function SearchPalette(props: SearchPaletteProps) {
   const query = signal("");
   const kind = signal<string | null>(props.filters[0]?.kind ?? null);
   const results = signal<SearchHit[]>([]);
-  const active = signal(0);
   const loading = signal(false);
   const failed = signal(false);
+  // The rows are drawn from the hits the command's items name.
+  const hits = computed(() => new Map(results().map((hit) => [hit.id, hit])));
 
   let timer: number | null = null;
   let generation = 0;
   let disposed = false;
-  let input: InputRef | null = null;
-  let list: ListRef | null = null;
+  let command: CommandRef | null = null;
 
   const clearTimer = (): void => {
     if (timer !== null) {
@@ -41,10 +45,9 @@ export function SearchPalette(props: SearchPaletteProps) {
   const execute = async (value: string, filter: string | null): Promise<void> => {
     const current = ++generation;
     try {
-      const hits = await props.search(value, filter);
+      const found = await props.search(value, filter);
       if (disposed || current !== generation) return;
-      results.set(hits);
-      active.set(0);
+      results.set(found);
     } catch (error) {
       if (disposed || current !== generation) return;
       console.error("Flow could not search the document", error);
@@ -62,7 +65,6 @@ export function SearchPalette(props: SearchPaletteProps) {
     // Rows from the previous query or filter must not stay clickable while
     // the next search is debouncing.
     results.set([]);
-    active.set(0);
     if (trimmed === "") {
       loading.set(false);
       failed.set(false);
@@ -78,51 +80,34 @@ export function SearchPalette(props: SearchPaletteProps) {
 
   const changeQuery = (value: string): void => {
     query.set(value);
-    active.set(0);
     request(value, kind());
   };
 
   const chooseKind = (next: string | null): void => {
     kind.set(next);
     request(query(), next);
-    input?.focus();
+    // The palette's keys live in the search field, and a pressed filter has
+    // the keyboard now: give it back.
+    command?.focus();
   };
 
-  const choose = (hit: SearchHit | undefined): void => {
-    if (!hit || loading()) return;
-    props.onSelect(hit);
+  const choose = (id: string): void => {
+    const hit = hits().get(id);
+    if (hit) props.onSelect(hit);
   };
-
-  const chooseActive = (): void => {
-    choose(results()[active()]);
-  };
-
-  const move = (delta: number): void => {
-    const hits = results();
-    if (hits.length === 0) return;
-    const next = (active() + delta + hits.length) % hits.length;
-    active.set(next);
-    list?.scrollToIndex({ index: next, viewPosition: 0.5, animated: true });
-  };
-
-  // The palette is mounted only while it is open; its shortcut bindings go
-  // with it, so the canvas keeps the arrow keys when it closes.
-  keymap.bind(
-    {
-      up: () => move(-1),
-      down: () => move(1),
-    },
-    { when: "always" },
-  );
 
   cleanup(() => {
     disposed = true;
     clearTimer();
+    // NSH keeps a component's owner, and the key bindings it holds, until
+    // the garbage collector finalizes its node. A ref the app still holds
+    // would keep this palette's keys in the keymap after it is gone, where
+    // its Escape would swallow the app's own.
+    command = null;
   });
 
   const emptyLabel = (): string => {
     if (failed()) return "Search failed";
-    if (loading()) return "Searching…";
     if (query().trim() === "") return "Search titles, bodies and tags";
     return "No cards match";
   };
@@ -134,11 +119,6 @@ export function SearchPalette(props: SearchPaletteProps) {
     return count === 1 ? "1 result" : `${count} results`;
   };
 
-  // The list is its own viewport: give it the rows' estimated height, up to
-  // six rows, and room for the empty state when there are none.
-  const resultHeight = (): number =>
-    results().length === 0 ? 128 : Math.min(320, results().length * 64 + 8);
-
   return (
     <Dialog
       testID="search-dialog"
@@ -147,97 +127,103 @@ export function SearchPalette(props: SearchPaletteProps) {
       onOpenChange={(event) => {
         if (!event.open) props.onClose();
       }}
-      onOpen={() => input?.focus()}
       class="mx-auto mt-24 w-11/12 max-w-xl overflow-hidden rounded-(--radius) border border-border bg-popover"
       backdropStyle={{ backgroundColor: token("background"), opacity: 0.7 }}
     >
-      <View class="flex-row items-center gap-2 border-b border-border px-4">
-        <Text class="text-sm font-medium text-muted-foreground">Search</Text>
-        <Input
-          testID="search-input"
-          accessibilityLabel="Search cards"
-          ref={(node) => {
-            input = node;
-          }}
-          value={query()}
-          onChange={(event) => changeQuery(event.value)}
-          onSubmit={chooseActive}
-          placeholder="Search cards…"
-          autoFocus
-          autoCapitalize="none"
-          autoCorrect={false}
-          returnKeyType="search"
-          submitBehavior="submit"
-          class="flex-1 px-1 py-3 text-sm text-popover-foreground placeholder:text-muted-foreground"
-        />
-        <Text class="text-xs text-muted-foreground">{keymap.label("escape")}</Text>
-      </View>
-
-      <View class="flex-row items-center gap-1 border-b border-border px-3 py-2">
-        {props.filters.map((filter) => (
-          <Button
-            testID={`search-filter-${filter.kind ?? "all"}`}
-            selected={filter.kind === kind()}
-            onPress={() => chooseKind(filter.kind)}
-            class="rounded-full px-2.5 py-1 active:bg-muted focus:bg-accent selected:bg-muted"
-          >
-            <Text
-              classList={{
-                "text-xs": true,
-                "font-medium text-card-foreground": filter.kind === kind(),
-                "text-muted-foreground": filter.kind !== kind(),
-              }}
-            >
-              {filter.label}
-            </Text>
-          </Button>
-        ))}
-      </View>
-
-      <List
-        testID="search-results"
+      <Command
         ref={(node) => {
-          list = node;
+          command = node;
         }}
-        each={results()}
-        keyExtractor={(hit) => hit.id}
-        estimatedItemSize={64}
-        contentClass="gap-0.5 p-1"
-        style={{ height: resultHeight() }}
+        items={results().map(hitItem)}
+        query={query()}
+        filterable={false}
+        autoFocus
+        loading={loading()}
+        placeholder="Search cards…"
+        accessibilityLabel="Search results"
+        searchAccessibilityLabel="Search cards"
+        searchBarClass="flex-row items-center gap-2 border-b border-border px-4"
+        searchClass="flex-1 px-1 py-3 text-sm text-popover-foreground placeholder:text-muted-foreground"
+        listClass="max-h-80"
+        itemClass="mx-1 rounded-md px-3 py-2 hover:bg-muted focus:bg-muted active:bg-accent"
+        header={
+          <View class="flex-row items-center gap-1 border-b border-border px-3 py-2">
+            {props.filters.map((filter) => (
+              <Button
+                testID={`search-filter-${filter.kind ?? "all"}`}
+                selected={filter.kind === kind()}
+                onPress={() => chooseKind(filter.kind)}
+                class="rounded-full px-2.5 py-1 active:bg-muted focus:bg-accent selected:bg-muted"
+              >
+                <Text
+                  classList={{
+                    "text-xs": true,
+                    "font-medium text-card-foreground": filter.kind === kind(),
+                    "text-muted-foreground": filter.kind !== kind(),
+                  }}
+                >
+                  {filter.label}
+                </Text>
+              </Button>
+            ))}
+          </View>
+        }
+        searchPrefix={<Text class="text-sm font-medium text-muted-foreground">Search</Text>}
+        searchSuffix={
+          <Text class="text-xs text-muted-foreground">
+            {loading() ? "Searching…" : keymap.label("escape")}
+          </Text>
+        }
         empty={
           <View class="items-center justify-center px-4 py-12">
             <Text class="text-sm text-muted-foreground">{emptyLabel()}</Text>
           </View>
         }
-      >
-        {(hit, index) => (
-          <Button
-            testID={`search-result-${hit().id}`}
-            selected={index() === active()}
-            onPress={() => choose(hit())}
-            class="w-full rounded-md px-3 py-2 active:bg-accent focus:bg-accent hover:bg-muted selected:bg-muted"
-          >
-            <View class="flex-row items-start gap-2">
+        footer={
+          <View class="flex-row items-center justify-between border-t border-border px-3 py-2">
+            <Text class="text-xs text-muted-foreground">{resultLabel()}</Text>
+            <Text class="text-xs text-muted-foreground">↑↓ navigate · Enter open · Esc close</Text>
+          </View>
+        }
+        renderItem={(entry) => {
+          const hit = hits().get(entry.id);
+          if (!hit) return <View />;
+          return (
+            <View testID={`search-result-${hit.id}`} class="flex-row items-start gap-2">
               <View class="flex-1 gap-0.5">
-                <Text class="text-sm font-medium text-popover-foreground">{hit().title}</Text>
+                <Text class="text-sm font-medium text-popover-foreground">{hit.title}</Text>
                 <Text class="line-clamp-2 text-xs text-muted-foreground">
-                  {snippet(hit().snippet)}
+                  {snippet(hit.snippet)}
                 </Text>
               </View>
               <Text class="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
-                {kindLabel(hit().kind)}
+                {kindLabel(hit.kind)}
               </Text>
             </View>
-          </Button>
-        )}
-      </List>
-
-      <View class="flex-row items-center justify-between border-t border-border px-3 py-2">
-        <Text class="text-xs text-muted-foreground">{resultLabel()}</Text>
-        <Text class="text-xs text-muted-foreground">↑↓ navigate · Enter open · Esc close</Text>
-      </View>
+          );
+        }}
+        onQueryChange={(event) => changeQuery(event.query)}
+        onSelect={(event) => choose(event.id)}
+        onCancel={() => props.onClose()}
+      />
     </Dialog>
   );
+}
+
+/** A hit as a command: its id, and what a screen reader calls its row. */
+function hitItem(hit: SearchHit): CommandItem {
+  return { id: hit.id, label: hitLabel(hit) };
+}
+
+/**
+ * What a row is called: the card's title, else the start of its text, else
+ * its kind, so a card without a title is never an unnamed option.
+ */
+function hitLabel(hit: SearchHit): string {
+  const title = hit.title.trim();
+  if (title !== "") return title;
+  const text = snippet(hit.snippet);
+  return text === "" ? kindLabel(hit.kind) : text.slice(0, 80);
 }
 
 function snippet(value: string): string {

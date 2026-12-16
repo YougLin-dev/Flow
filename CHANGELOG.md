@@ -142,6 +142,26 @@ All notable changes to Flow are recorded here. The format follows
 
 ### Changed
 
+- Flow now builds, tests and packages on the official NSH 0.8.1 release
+  instead of a forked revision: `src/nsh.json` requires NSH 0.8.x
+  (`"nsh": ">=0.8.1, <0.9"`), `src/native/Cargo.toml` takes `nsh-core` 0.8.1
+  from crates.io, and the project scripts call the official `nsh` CLI. The
+  headless suite, the real-host tests and the Windows installer pass on it.
+- The app's title bar is drawn by NSH's `TitleBar` row now: the official
+  component drags the window, double-clicks as the system's bar does and
+  keeps its content clear of the system window controls (full screen
+  included), so the app only draws its own content and the margin it adds
+  where the system has no controls. The `⋯` button says it opens a menu.
+- The search palette is NSH's `Command` now: the official component owns the
+  search field, the highlighted row, the arrow and page keys, the virtualized
+  list and its listbox semantics, and the app only answers the query with its
+  document search. The type filters moved above the field, and Escape clears
+  the query before it closes the palette.
+- Project dialogs no longer focus their field by hand when they open: NSH
+  leaves a dialog's focus to a field with `autoFocus`, and a dialog without a
+  field gives the keyboard to its first control, so Return on the delete
+  confirmation presses Cancel.
+- The Delete… item of a project's actions menu is marked `destructive`.
 - A multi-card selection keeps each selected card's own ports while they are
   readable on screen instead of hiding them behind the frame's group ports:
   hovering one springs it and pressing it starts that card's connection, while
@@ -322,6 +342,9 @@ All notable changes to Flow are recorded here. The format follows
 
 ### Removed
 
+- Removed the `nshw` toolchain selector, its CI action and the fork-only
+  `toolchain` key in `src/nsh.json`; CI installs the pinned official release
+  with NSH's own installer.
 - Removed the Leafer platform adapter (`src/leafer/`), its tests and the
   `@leafer-ui/*` dependencies; the app no longer mounts an NSH `<Canvas>`.
 

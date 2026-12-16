@@ -3,6 +3,7 @@
   "id": "studio.r4.flow",
   "version": "1.0.0",
   "build": 1,
+  "nsh": ">=0.8.1, <0.9",
   "icon": {
     "macos": "assets/icon-macos.png",
     "windows": "assets/icon.png",
@@ -29,11 +30,5 @@
       "levels": ["floating"]
     },
     "picker": true
-  },
-  "toolchain": {
-    "nsh": {
-      "version": "rev=c24505c146c8b7966d780c65879b5822d09beac5",
-      "repository": "YougLin-dev/nsh"
-    }
   }
 }

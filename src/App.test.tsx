@@ -35,8 +35,8 @@ test("adds a panel with the toolbar and deletes it with Backspace", async () => 
   // The selection probe clearing only proves the selection reset; search
   // proves the node is gone from the document and its full-text index.
   await app.keyboard.press("mod+k");
-  await app.waitUntil(() => app.shows("id:search-input"));
-  await app.type("id:search-input", "New panel");
+  await app.waitUntil(() => app.shows("label:Search cards"));
+  await app.type("label:Search cards", "New panel");
   await app.waitUntil(() => app.texts().includes("No cards match"));
   expect(app.texts()).toContain("No cards match");
 });
@@ -168,13 +168,13 @@ test("opens a search result with Enter", async () => {
   await app.waitUntil(() => percentOf(app) > 0);
 
   await app.keyboard.press("mod+k");
-  await app.waitUntil(() => app.shows("id:search-input"));
-  await app.type("id:search-input", "Image");
+  await app.waitUntil(() => app.shows("label:Search cards"));
+  await app.type("label:Search cards", "Image");
   await app.waitUntil(() => app.shows("id:search-result-seed-image"));
 
-  await app.submit("id:search-input");
+  await app.submit("label:Search cards");
   await app.waitUntil(() => selectedOf(app) === 1);
-  expect(app.shows("id:search-input")).toBe(false);
+  expect(app.shows("label:Search cards")).toBe(false);
 });
 
 test("closes the search palette with Escape", async () => {
@@ -182,11 +182,11 @@ test("closes the search palette with Escape", async () => {
   await app.waitUntil(() => percentOf(app) > 0);
 
   await app.press("id:search-button");
-  await app.waitUntil(() => app.shows("id:search-input"));
+  await app.waitUntil(() => app.shows("label:Search cards"));
 
   await app.keyboard.press("escape");
-  await app.waitUntil(() => !app.shows("id:search-input"));
-  expect(app.shows("id:search-input")).toBe(false);
+  await app.waitUntil(() => !app.shows("label:Search cards"));
+  expect(app.shows("label:Search cards")).toBe(false);
 });
 
 test("opens the canvas menu on a right click and adds a text node", async () => {
@@ -293,8 +293,8 @@ test("deletes a node from its menu", async () => {
   await app.waitUntil(() => selectedOf(app) === 0);
 
   await app.keyboard.press("mod+k");
-  await app.waitUntil(() => app.shows("id:search-input"));
-  await app.type("id:search-input", "Text");
+  await app.waitUntil(() => app.shows("label:Search cards"));
+  await app.type("label:Search cards", "Text");
   await app.waitUntil(() => app.texts().includes("No cards match"));
 });
 

@@ -18,8 +18,6 @@ export interface ProjectDialogShellProps {
   readonly error: string | null;
   /** Dismissed: Escape, the backdrop or Cancel. */
   readonly onCancel: () => void;
-  /** Runs after the dialog opened; a dialog with a field focuses it here. */
-  readonly onOpen?: (() => void) | undefined;
   /** The fields between the description and the actions. */
   readonly children?: JSX.Element;
   /** The action buttons at the bottom end. */
@@ -41,7 +39,6 @@ export function ProjectDialogShell(props: ProjectDialogShellProps) {
       closeOnEscape
       closeOnBackdropPress
       onCancel={() => props.onCancel()}
-      onOpen={() => props.onOpen?.()}
       class="mx-auto mt-24 w-11/12 max-w-md rounded-(--radius) border border-border bg-popover p-4 shadow-lg"
       backdropStyle={{ backgroundColor: token("background"), opacity: 0.7 }}
     >

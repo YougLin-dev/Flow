@@ -13,9 +13,9 @@ that output in a native installer with
 The script reads the name, id and version from `src/nsh.json`, so those stay
 the single source of truth; the generated packager config is written to
 `.nsh/out/packager.<platform>.json`. The app root is `src/`, so NSH is called
-as `nshw package --target <os> src`. It also writes
-`capabilities.json` from `src/nsh.json`, so the packaged app keeps the same
-sandbox as development.
+as `nsh package --target <os> src`. `nsh` packages with the prebuilt runtime
+of its own release, and also writes `capabilities.json` from `src/nsh.json`,
+so the packaged app keeps the same sandbox as development.
 
 ## One OS at a time
 
@@ -26,26 +26,28 @@ runtimes (`nsh-macos-app` and `nsh-linux-app` are host tools).
 
 To produce all three from one place, run the same command on a CI matrix
 (`windows-latest`, `macos-latest`, `ubuntu-24.04`) and upload
-`.nsh/out/installers` as the artifacts. Each runner needs Bun, `nshw`, a Rust
-toolchain and the platform build dependencies below; the mixed app's
-`src/native/` crate is compiled as part of `nshw package`.
+`.nsh/out/installers` as the artifacts. Each runner needs Bun, the official
+[`nsh`](https://nsh.dev/) CLI, a Rust toolchain and the platform build
+dependencies below; the mixed app's `src/native/` crate is compiled as part of
+`nsh package`.
 
 ## Requirements
 
-- **All hosts:** Bun, [`nshw`](https://github.com/YougLin-dev/nshw) and
-  Rust/Cargo. `src/nsh.json` declares the NSH revision; `nshw` obtains the
-  matching CLI, host and app, and rejects a mismatch with
-  `src/native/Cargo.lock`.
+- **All hosts:** Bun, the official [NSH](https://nsh.dev/) CLI 0.8.1 (the 0.8
+  line) with its prebuilt runtimes, and Rust/Cargo. `src/nsh.json` declares the
+  supported range (`"nsh": ">=0.8.1, <0.9"`) and `src/native/Cargo.toml` pins the
+  matching `nsh-core` release; every command checks the CLI against the app
+  before building.
 - **Windows:** Visual Studio Build Tools with the C++ workload and the Windows
   SDK (for the Rust runtime and bundled SQLite); the packager downloads NSIS
   itself.
 - **macOS:** Xcode command line tools (for `codesign`, `hdiutil` and the Rust
   native build).
 - **Linux:** a C/C++ toolchain for the Rust build, `dpkg` tools and FUSE for
-  AppImage; the app needs GTK 4.14+ and WebKitGTK 6.0 at run time. Building
-  the runner needs `libgtk-4-dev`, `libwebkitgtk-6.0-dev` and the GStreamer
-  dev packages; the installer workflow installs them. The generated `.deb`
-  declares `libgtk-4-1` and `libwebkitgtk-6.0-4`.
+  AppImage; the app needs GTK 4.14+ and WebKitGTK 6.0 at run time. Linking the
+  app's Rust crate into the runner needs `libgtk-4-dev` and
+  `libwebkitgtk-6.0-dev`; the installer workflow installs them. The generated
+  `.deb` declares `libgtk-4-1` and `libwebkitgtk-6.0-4`.
 
 ## Icons
 
