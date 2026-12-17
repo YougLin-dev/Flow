@@ -40,7 +40,12 @@ const run = (command, args) => {
   if (result.status !== 0) process.exit(result.status ?? 1);
 };
 
-run("nsh", ["package", "--target", target, "src"]);
+// NSH 0.10 signs a macOS bundle only when given `--sign`; `-` keeps the
+// ad-hoc signature the packager expects (a real identity is applied below).
+const packageArgs = ["package", "--target", target];
+if (target === "macos") packageArgs.push("--sign", "-");
+packageArgs.push("src");
+run("nsh", packageArgs);
 
 const config = {
   $schema:

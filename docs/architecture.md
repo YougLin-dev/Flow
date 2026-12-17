@@ -187,9 +187,9 @@ The canvas stays in TSX and owns only the scene model and its views.
   the component owns the search field, the highlighted row and the keys
   (arrows, Page Up and Down, Return, Escape), which live with the mounted
   palette, so canvas shortcuts return when it closes. Escape clears the query
-  first and closes the palette on the next press. The palette drops its
-  `Command` ref when it unmounts, because NSH keeps a component's key bindings
-  until that ref is garbage collected.
+  first and closes the palette on the next press. Its empty-state and result-count
+  texts are `status` live regions, so a screen reader announces a search's
+  outcome.
 - The project layer sits above packages. A managed root
   (`<dataDir>/projects`) holds self-contained `<project_id>/` directories
   (`project.db` plus `assets/`), a rebuildable `catalog.json`, and
