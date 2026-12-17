@@ -33,9 +33,9 @@ dependencies below; the mixed app's `src/native/` crate is compiled as part of
 
 ## Requirements
 
-- **All hosts:** Bun, the official [NSH](https://nsh.dev/) CLI 0.8.1 (the 0.8
+- **All hosts:** Bun, the official [NSH](https://nsh.dev/) CLI 0.10.0 (the 0.10
   line) with its prebuilt runtimes, and Rust/Cargo. `src/nsh.json` declares the
-  supported range (`"nsh": ">=0.8.1, <0.9"`) and `src/native/Cargo.toml` pins the
+  supported range (`"nsh": ">=0.10.0, <0.11"`) and `src/native/Cargo.toml` pins the
   matching `nsh-core` release; every command checks the CLI against the app
   before building.
 - **Windows:** Visual Studio Build Tools with the C++ workload and the Windows

@@ -56,7 +56,7 @@ that needs rasterization is simply left out there.
    given font database without depending on the machine's fonts.
 
 These changes shipped in NSH 0.5.0. The app now runs on the official NSH
-release: `src/native/Cargo.toml` pins `nsh-core` 0.8.1 from crates.io, and the
+release: `src/native/Cargo.toml` pins `nsh-core` 0.10.0 from crates.io, and the
 CLI and generated types come from the same release. The SVG policy and its
 constants are in `crates/nsh-core/src/svg/`.
 

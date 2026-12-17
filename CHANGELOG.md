@@ -142,6 +142,16 @@ All notable changes to Flow are recorded here. The format follows
 
 ### Changed
 
+- Flow now builds, tests and packages on the official NSH 0.10.0 release:
+  `src/nsh.json` requires NSH 0.10.x (`"nsh": ">=0.10.0, <0.11"`),
+  `src/native/Cargo.toml` takes `nsh-core` 0.10.0 from crates.io, and CI pins
+  `v0.10.0`. `scripts/package.mjs` passes `--sign -` to `nsh package` on
+  macOS, which NSH 0.10 requires for a signed bundle; the ad-hoc signature is
+  the one the packager expects. The search palette no longer drops its
+  `Command` ref when it unmounts: NSH 0.9 blurs the focus a removed subtree
+  leaves behind, so a held ref no longer keeps the palette's keys after it
+  closes. Its empty-state and result-count texts are `status` live regions, so
+  a screen reader announces a search's outcome.
 - Flow now builds, tests and packages on the official NSH 0.8.1 release
   instead of a forked revision: `src/nsh.json` requires NSH 0.8.x
   (`"nsh": ">=0.8.1, <0.9"`), `src/native/Cargo.toml` takes `nsh-core` 0.8.1

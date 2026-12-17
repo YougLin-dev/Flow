@@ -9,7 +9,7 @@ publish = false
 [dependencies]
 # The NSH core from crates.io at the CLI's version: `nsh` builds the app's
 # runner from this crate and the release CLI it runs with.
-nsh-core = "0.8.1"
+nsh-core = "0.10.0"
 # Synchronous SeaORM. `rusqlite` is the SQLite driver; the direct dependency
 # enables the bundled SQLite build (including FTS5 and RTree).
 sea-orm-sync = { version = "2.0.4", default-features = false, features = [

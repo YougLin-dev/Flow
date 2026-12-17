@@ -1,7 +1,8 @@
 /**
  * A project dialog with one path field: import, backup and restore share the
- * form, the busy state and the in-place failure. NSH has no folder picker and
- * the file picker hands back bytes rather than a path, so every path is typed
+ * form, the busy state and the in-place failure. NSH's pickers hand back
+ * files' bytes or a save file path, not a folder path (`Picker.pickFolder`
+ * returns the files in the folder with relative paths), so every path is typed
  * directly. Dismissal never waits for the store.
  */
 import { signal, Text, View } from "nsh";

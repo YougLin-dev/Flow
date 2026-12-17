@@ -34,12 +34,13 @@ host to `capabilities.network` deliberately.
 ## Requirements
 
 - [Bun](https://bun.sh/) 1.4 or newer (`packageManager` pins the exact version)
-- The official [NSH](https://nsh.dev/) CLI 0.8.1, pinned to the 0.8 line.
+- The official [NSH](https://nsh.dev/) CLI 0.10.0, pinned to the 0.10 line.
   Install it from [the installation guide](https://nsh.dev/docs/installation)
   — on macOS and Linux `curl -fsSL https://nsh.dev/install.sh | sh`, on
-  Windows `irm https://nsh.dev/install.ps1 | iex` — and `nsh update` moves it
-  to the latest release. `src/nsh.json` declares the supported range
-  `"nsh": ">=0.8.1, <0.9"`, and `src/native/Cargo.toml` pins the matching
+  Windows `irm https://nsh.dev/install.ps1 | iex`. `nsh upgrade` updates NSH
+  itself (`nsh update` updates the app's nshm; from 0.8.x run `nsh update` one
+  last time to reach 0.9 or later). `src/nsh.json` declares the supported range
+  `"nsh": ">=0.10.0, <0.11"`, and `src/native/Cargo.toml` pins the matching
   `nsh-core` release from crates.io, so every NSH command checks the CLI
   against the app before building.
 - A Rust toolchain with Cargo (for the `src/native/` mixed-app crate)

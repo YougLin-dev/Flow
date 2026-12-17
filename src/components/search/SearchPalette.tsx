@@ -99,11 +99,6 @@ export function SearchPalette(props: SearchPaletteProps) {
   cleanup(() => {
     disposed = true;
     clearTimer();
-    // NSH keeps a component's owner, and the key bindings it holds, until
-    // the garbage collector finalizes its node. A ref the app still holds
-    // would keep this palette's keys in the keymap after it is gone, where
-    // its Escape would swallow the app's own.
-    command = null;
   });
 
   const emptyLabel = (): string => {
@@ -176,12 +171,24 @@ export function SearchPalette(props: SearchPaletteProps) {
         }
         empty={
           <View class="items-center justify-center px-4 py-12">
-            <Text class="text-sm text-muted-foreground">{emptyLabel()}</Text>
+            <Text
+              class="text-sm text-muted-foreground"
+              role="status"
+              accessibilityLiveRegion="polite"
+            >
+              {emptyLabel()}
+            </Text>
           </View>
         }
         footer={
           <View class="flex-row items-center justify-between border-t border-border px-3 py-2">
-            <Text class="text-xs text-muted-foreground">{resultLabel()}</Text>
+            <Text
+              class="text-xs text-muted-foreground"
+              role="status"
+              accessibilityLiveRegion="polite"
+            >
+              {resultLabel()}
+            </Text>
             <Text class="text-xs text-muted-foreground">↑↓ navigate · Enter open · Esc close</Text>
           </View>
         }

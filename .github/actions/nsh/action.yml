@@ -16,7 +16,7 @@ runs:
       if: runner.os != 'Windows'
       shell: bash
       env:
-        NSH_VERSION: v0.8.1
+        NSH_VERSION: v0.10.0
       run: |
         curl -fsSL "https://github.com/longbridge/nsh/releases/download/$NSH_VERSION/install.sh" | sh -s
         echo "$HOME/.nsh/bin" >> "$GITHUB_PATH"
@@ -25,7 +25,7 @@ runs:
       if: runner.os == 'Windows'
       shell: pwsh
       run: |
-        $env:NSH_VERSION = 'v0.8.1'
+        $env:NSH_VERSION = 'v0.10.0'
         irm "https://github.com/longbridge/nsh/releases/download/$env:NSH_VERSION/install.ps1" | iex
         Add-Content -Path $env:GITHUB_PATH -Value "$env:LOCALAPPDATA\nsh\bin"
 
@@ -35,6 +35,6 @@ runs:
         version=$(nsh --version)
         echo "$version"
         case "$version" in
-          "nsh 0.8.1 "*) ;;
-          *) echo "expected nsh 0.8.1, got $version" >&2; exit 1 ;;
+          "nsh 0.10.0 "*) ;;
+          *) echo "expected nsh 0.10.0, got $version" >&2; exit 1 ;;
         esac
